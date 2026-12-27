@@ -42,7 +42,7 @@ public class OverlayService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, "overlay")
                 .setSmallIcon(android.R.drawable.ic_menu_rotate)
-                .setContentTitle("Glass Rotate aktif")
+                .setContentTitle("Glass Rotate 1.2 aktif")
                 .setContentText("Ketuk untuk tutup & kembalikan rotasi")
                 .setContentIntent(stop)
                 .build();
@@ -79,7 +79,9 @@ public class OverlayService extends Service {
         panel.setContentView(box);
 
         WindowManager.LayoutParams lp = w.getAttributes();
-        lp.width = lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        lp.width = dp(224);      // 2 x (96 + 4 + 4) + padding 8 + 8
+        lp.height = dp(60);      // 44 + padding 8 + 8
+        w.getDecorView().setPadding(0, 0, 0, 0);
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.x = dp(16);
         lp.y = dp(120);
@@ -100,6 +102,7 @@ public class OverlayService extends Service {
         b.setText(text);
         b.setAllCaps(false);
         b.setTextColor(Color.WHITE);
+        b.setTextSize(16);
         b.setShadowLayer(4, 0, 1, 0x99000000);
         b.setBackground(glass(0x66FFFFFF, 0x1AFFFFFF, 22));
         b.setStateListAnimator(null);
