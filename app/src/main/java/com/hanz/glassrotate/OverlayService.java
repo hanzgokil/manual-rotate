@@ -19,6 +19,7 @@ public class OverlayService extends Service {
     private Consumer<Boolean> blurListener;
     private float downX, downY;
     private int startX, startY;
+    private boolean dragging;
 
     @Override
     public IBinder onBind(Intent i) { return null; }
@@ -42,7 +43,7 @@ public class OverlayService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, "overlay")
                 .setSmallIcon(android.R.drawable.ic_menu_rotate)
-                .setContentTitle("Glass Rotate 1.2 aktif")
+                .setContentTitle("Glass Rotate 1.3 aktif")
                 .setContentText("Ketuk untuk tutup & kembalikan rotasi")
                 .setContentIntent(stop)
                 .build();
@@ -76,6 +77,7 @@ public class OverlayService extends Service {
         box.setPadding(dp(8), dp(8), dp(8), dp(8));
         box.addView(button("Potret", 0));
         box.addView(button("Lanskap", 1));
+        box.setOnTouchListener(this::drag);
         panel.setContentView(box);
 
         WindowManager.LayoutParams lp = w.getAttributes();
@@ -114,7 +116,7 @@ public class OverlayService extends Service {
         return b;
     }
 
-    /** Geser panel kalau jari bergerak; kalau tidak, biarkan jadi klik. */
+    /** Tangani sendiri semua sentuhan: bergerak = geser panel, diam = klik. */
     private boolean drag(View v, MotionEvent e) {
         Window w = panel.getWindow();
         WindowManager.LayoutParams lp = w.getAttributes();
@@ -124,28 +126,31 @@ public class OverlayService extends Service {
                 downY = e.getRawY();
                 startX = lp.x;
                 startY = lp.y;
-                return false;
+                dragging = false;
+                v.setPressed(true);
+                break;
             case MotionEvent.ACTION_MOVE:
-                int dx = Math.round(e.getRawX() - downX);
-                int dy = Math.round(e.getRawY() - downY);
-                if (Math.abs(dx) + Math.abs(dy) > dp(10)) {
+                float dx = e.getRawX() - downX;
+                float dy = e.getRawY() - downY;
+                if (!dragging && Math.hypot(dx, dy) > ViewConfiguration.get(this).getScaledTouchSlop()) {
+                    dragging = true;
                     v.setPressed(false);
-                    v.cancelLongPress();
-                    v.setTag(Boolean.TRUE);
-                    lp.x = startX + dx;
-                    lp.y = startY + dy;
+                }
+                if (dragging) {
+                    lp.x = startX + Math.round(dx);
+                    lp.y = startY + Math.round(dy);
                     w.setAttributes(lp);
                 }
-                return v.getTag() != null;
+                break;
             case MotionEvent.ACTION_UP:
+                v.setPressed(false);
+                if (!dragging) v.performClick();
+                break;
             case MotionEvent.ACTION_CANCEL:
-                boolean dragged = v.getTag() != null;
-                v.setTag(null);
-                if (dragged) v.setPressed(false);
-                return dragged;
-            default:
-                return false;
+                v.setPressed(false);
+                break;
         }
+        return true;
     }
 
     private void rotate(int rotation) {
