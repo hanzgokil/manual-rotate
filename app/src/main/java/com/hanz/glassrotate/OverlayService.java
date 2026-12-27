@@ -63,6 +63,7 @@ public class OverlayService extends Service {
 
     private void showPanel() {
         panel = new Dialog(new ContextThemeWrapper(this, R.style.GlassDialog));
+        panel.requestWindowFeature(Window.FEATURE_NO_TITLE);
         Window w = panel.getWindow();
         w.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
         w.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -87,7 +88,7 @@ public class OverlayService extends Service {
 
         // Blur bisa dimatikan sistem (battery saver / ROM): pakai latar lebih pekat.
         blurListener = enabled -> {
-            w.setBackgroundBlurRadius(enabled ? dp(24) : 0);
+            w.setBackgroundBlurRadius(enabled ? dp(56) : 0);
             bg.setColors(enabled ? new int[]{0x55FFFFFF, 0x22FFFFFF}
                                  : new int[]{0xCC555566, 0xCC222233});
         };
