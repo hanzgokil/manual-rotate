@@ -43,7 +43,7 @@ public class OverlayService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, "overlay")
                 .setSmallIcon(android.R.drawable.ic_menu_rotate)
-                .setContentTitle("Glass Rotate 1.3 aktif")
+                .setContentTitle("Glass Rotate 1.4 aktif")
                 .setContentText("Ketuk untuk tutup & kembalikan rotasi")
                 .setContentIntent(stop)
                 .build();
@@ -77,11 +77,33 @@ public class OverlayService extends Service {
         box.setPadding(dp(8), dp(8), dp(8), dp(8));
         box.addView(button("Potret", 0));
         box.addView(button("Lanskap", 1));
+        TextView icon = new TextView(this);
+        icon.setText("\u27F3");
+        icon.setTextColor(Color.WHITE);
+        icon.setTextSize(24);
+        icon.setGravity(Gravity.CENTER);
+        icon.setShadowLayer(4, 0, 1, 0x99000000);
+        icon.setVisibility(View.GONE);
+        box.addView(icon, new LinearLayout.LayoutParams(dp(52), dp(52)));
         box.setOnTouchListener(this::drag);
+        // Tap area kaca = kecilkan jadi lingkaran; tap lingkaran = buka lagi.
+        box.setOnClickListener(v -> {
+            boolean mini = icon.getVisibility() != View.VISIBLE;
+            for (int k = 0; k < box.getChildCount(); k++)
+                box.getChildAt(k).setVisibility(mini ? View.GONE : View.VISIBLE);
+            icon.setVisibility(mini ? View.VISIBLE : View.GONE);
+            int pad = mini ? 0 : dp(8);
+            box.setPadding(pad, pad, pad, pad);
+            bg.setCornerRadius(dp(mini ? 26 : 28));
+            WindowManager.LayoutParams a = w.getAttributes();
+            a.width = dp(mini ? 52 : 240);
+            a.height = dp(mini ? 52 : 60);
+            w.setAttributes(a);
+        });
         panel.setContentView(box);
 
         WindowManager.LayoutParams lp = w.getAttributes();
-        lp.width = dp(224);      // 2 x (96 + 4 + 4) + padding 8 + 8
+        lp.width = dp(240);      // 2 x (96 + 8 + 8) + padding 8 + 8
         lp.height = dp(60);      // 44 + padding 8 + 8
         w.getDecorView().setPadding(0, 0, 0, 0);
         lp.gravity = Gravity.TOP | Gravity.START;
@@ -109,7 +131,7 @@ public class OverlayService extends Service {
         b.setBackground(glass(0x66FFFFFF, 0x1AFFFFFF, 22));
         b.setStateListAnimator(null);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(96), dp(44));
-        p.setMargins(dp(4), 0, dp(4), 0);
+        p.setMargins(dp(8), 0, dp(8), 0);
         b.setLayoutParams(p);
         b.setOnClickListener(v -> rotate(rotation));
         b.setOnTouchListener(this::drag);
